@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Storage rules for Cares. The app doesn't upload files, so the bucket stays closed.
+// Paste this in Firebase console → Storage → Rules, then Publish.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

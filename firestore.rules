@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Firestore rules for Cares. The app only uses users/{uid}: each person's profile.
+// Paste this in Firebase console → Firestore Database → Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      // signed-in people can read profiles: the caregiver search looks them up by city
+      allow read: if request.auth != null;
+
+      // each person creates and edits only their own profile, under their own id
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // anything else stays closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
